@@ -1,103 +1,109 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
+import axios from "axios";
 
-export default function Home() {
+export default function HomePage() {
+  const router = useRouter();
+  const [stats, setStats] = useState({ posts: 0, faculties: 0 });
+
+  const API_BASE =
+    process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api";
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const [postsRes, facultiesRes] = await Promise.all([
+          axios.get(`${API_BASE}/posts`),
+          axios.get(`${API_BASE}/faculties`),
+        ]);
+
+        setStats({
+          posts: postsRes.data.length || 0,
+          faculties: facultiesRes.data.length || 0,
+        });
+      } catch (error) {
+        console.error("Error fetching stats:", error);
+      }
+    };
+
+    fetchStats();
+  }, [API_BASE]);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <main className="min-h-screen flex flex-col items-center justify-center px-6 bg-gradient-to-br from-blue-100 via-white to-gray-100 text-gray-800">
+   
+      <div className="mb-4">
+        <div className="w-36 h-36 rounded-full overflow-hidden border-4 border-blue-500 shadow-lg">
+          <Image
+            src="/owner.png"
+            alt="Admin Profile"
+            width={144}
+            height={144}
+            className="object-cover w-full h-full"
+          />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+      </div>
+
+     
+      <h2 className="text-2xl font-semibold mb-2">
+        Welcome back,{" "}
+        <span className="font-bold text-blue-600">ADMIN</span> 👋
+      </h2>
+
+      
+      <div className="text-center space-y-3 mb-8">
+        <h1 className="text-5xl font-extrabold">Admin Dashboard</h1>
+        <p className="text-lg opacity-80">
+          Manage your blog posts and faculty data from one place.
+        </p>
+      </div>
+
+      
+      <div className="grid gap-6 md:grid-cols-2 mb-10 w-full max-w-4xl">
+        
+        <div
+          onClick={() => router.push("/posts")}
+          className="p-6 rounded-2xl shadow bg-white cursor-pointer"
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+          <h2 className="text-lg opacity-80 mb-2">Total Posts</h2>
+          <p className="text-4xl font-bold text-blue-600">{stats.posts}</p>
+          <p className="text-sm opacity-70 mt-2">Click to manage posts</p>
+        </div>
+        <div
+          onClick={() => router.push("/faculties")}
+          className="p-6 rounded-2xl shadow bg-white cursor-pointer "
         >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+          <h2 className="text-lg opacity-80 mb-2">Total Faculties</h2>
+          <p className="text-4xl font-bold text-blue-600">{stats.faculties}</p>
+          <p className="text-sm opacity-70 mt-2">Click to manage faculties</p>
+        </div>
+      </div>
+
+<div className="flex flex-col md:flex-row justify-center items-center gap-8 mt-0 mb-0">
+  
+  <button
+    onClick={() => router.push("/posts")}
+    className="px-12 py-6 rounded-2xl font-semibold text-lg bg-white text-gray-800 shadow hover:shadow-xl transition-transform hover:-translate-y-1"
+  >
+    MANAGE POSTS
+  </button>
+
+  <button
+    onClick={() => router.push("/faculties")}
+    className="px-12 py-6 rounded-2xl font-semibold text-lg bg-white text-gray-800 shadow hover:shadow-xl transition-transform hover:-translate-y-1"
+  >
+    MANAGE FACULTIES
+  </button>
+</div>
+
+
+      
+      <footer className="mt-12 text-sm opacity-60 text-center">
+        © {new Date().getFullYear()} Admin Portal. All rights reserved.
       </footer>
-    </div>
+    </main>
   );
 }
